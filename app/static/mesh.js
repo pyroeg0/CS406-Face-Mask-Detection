@@ -15,8 +15,6 @@
   const outline = [...row(0),...col(1),...row(1).reverse(),...col(0).reverse(),point(0,0)];
   svg.innerHTML = `
     <g stroke="currentColor" fill="none" stroke-width=".8">
-      <path opacity=".4" stroke-dasharray="3 5" d="M0 32H460 M0 190H460 M107 0V210 M360 0V210"/>
-      <path d="M102 32h10m-5 -5v10M355 32h10m-5 -5v10M102 190h10m-5 -5v10M355 190h10m-5 -5v10"/>
       <g transform="rotate(-9 230 110)">
         <g stroke-width="1.4">
           <path d="M119 51 C8 -32 23 133 124 135 M119 56 C15 -23 29 129 124 131"/>

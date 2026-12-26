@@ -15,12 +15,32 @@ function setDark(dark) {
 theme.onclick = () => setDark(theme.ariaPressed !== "true");
 setDark(localStorage.getItem("dark") === "true");
 function updateNav() {
-  const current = window.innerHeight + scrollY >= document.body.scrollHeight - 2
-    ? "#developers" : $("#dataset").getBoundingClientRect().top < 125 ? "#dataset" : "#demo";
-  all("nav a").forEach(a => a.classList.toggle("current", a.hash === current));
+  const links = all("nav a");
+  const bottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+  const current = bottom ? links.at(-1) :
+    links.findLast(link => $(link.hash).getBoundingClientRect().top <= 70) || links[0];
+  for (const a of links) {
+    a.classList.toggle("current", a === current);
+    if (a === current) a.setAttribute("aria-current","location");
+    else a.removeAttribute("aria-current");
+  }
 }
-addEventListener("scroll", updateNav);
-updateNav();
+const mobile = matchMedia("(max-width:1023px)");
+function alignNav() {
+  $(mobile.matches ? ".facts" : "#system").append($(".tools"));
+  updateNav();
+}
+mobile.addEventListener("change",alignNav);
+addEventListener("scroll",updateNav,{passive:true});
+addEventListener("resize",updateNav);
+alignNav();
+
+function modelStatus(state) {
+  const badge = $(".status");
+  if (badge.dataset.state === state) return;
+  badge.dataset.state = state;
+  badge.textContent = {loading:"Checking model",ready:"Model ready",error:"Model error",unknown:"Not checked"}[state];
+}
 
 // All model and annotation coordinates use fractions of the original image.
 function draw(canvas, image, boxes) {
@@ -228,6 +248,7 @@ function reset(sample,entry = null) {
 }
 function fail(id, error) {
   if (id !== generation) return;
+  if ($(".status").dataset.state === "loading") modelStatus("unknown");
   stop();
   message = error.message || "Detection failed. Please try again.";
   if (!frame) $("#size").textContent = "No input";
@@ -237,8 +258,21 @@ async function predict(id, image, blob) {
   if (id !== generation) return;
   const form = new FormData();
   form.append("image",blob,"image");
-  const res = await fetch("/api/predict",{method:"POST",body:form,signal:controller.signal});
-  const result = await res.json();
+  const wasReady = $(".status").dataset.state === "ready";
+  if (!wasReady) modelStatus("loading");
+  let result, res;
+  try {
+    res = await fetch("/api/predict",{method:"POST",body:form,signal:controller.signal});
+    if (id !== generation) return;
+    if (res.status >= 500) throw Error("Inference unavailable. Retry with a sample image.");
+    result = await res.json();
+    if (id !== generation) return;
+    if (res.ok && !Array.isArray(result.boxes)) throw Error("Invalid detection response.");
+    if (res.ok) modelStatus("ready");
+  } catch (error) {
+    if (id === generation) modelStatus("error");
+    throw error;
+  }
   if (!res.ok) throw Error(result.error || "Detection failed. Please try again.");
   if (id !== generation) return;
   detections = result.boxes;
@@ -347,12 +381,22 @@ new ResizeObserver(renderZoom).observe($("#large"));
 new ResizeObserver(render).observe(stage);
 
 const grid = $("#grid");
+const gridSize = () => Number(getComputedStyle(grid).getPropertyValue("--columns")) * 2;
+let pageSize = gridSize();
+new ResizeObserver(() => {
+  const size = gridSize();
+  if (size === pageSize) return;
+  page = Math.floor(page*pageSize/size);
+  pageSize = size;
+  if (gallery.length) showGrid();
+}).observe(grid);
 const thumbObserver = new ResizeObserver(entries => entries.forEach(({target}) => target.redraw()));
 function showGrid() {
   thumbObserver.disconnect();
   grid.replaceChildren();
   const rows = gallery.filter(item => filter === "All" || item.boxes.some(b => b.label === filter));
-  for (const item of rows.slice(page*8,page*8+8)) {
+  const start = page * pageSize;
+  for (const item of rows.slice(start,start+pageSize)) {
     const button = document.createElement("button"), canvas = document.createElement("canvas");
     button.ariaLabel = "View " + item.name;
     button.disabled = true;
@@ -366,9 +410,9 @@ function showGrid() {
     button.onclick = () => enlarge({...item,img});
     thumbObserver.observe(canvas);
   }
-  $("#pageInfo").textContent = (page*8+1)+"–"+Math.min(page*8+8,rows.length)+" of "+rows.length+" images";
+  $("#pageInfo").textContent = (start+1)+"–"+Math.min(start+pageSize,rows.length)+" of "+rows.length+" images";
   $("#prev").disabled = page === 0;
-  $("#next").disabled = page*8+8 >= rows.length;
+  $("#next").disabled = start+pageSize >= rows.length;
 }
 $("#prev").onclick = () => {page--; showGrid();};
 $("#next").onclick = () => {page++; showGrid();};
@@ -382,29 +426,5 @@ all("#filters button").forEach(b => b.onclick = () => {
 fetch("/api/gallery").then(res => res.json()).then(items => {gallery = items;showGrid();})
   .catch(() => $("#pageInfo").textContent = "Unable to load dataset.");
 
-const endpoint = location.origin + "/api/predict";
-const examples = {
-  Python: ['import requests', '', 'url = "' + endpoint + '"', 'with open("photo.jpg", "rb") as image:',
-    '    response = requests.post(', '        url, files={"image": image}', '    )', 'response.raise_for_status()', 'print(response.json()["boxes"])'],
-  JavaScript: ['// Run in this page’s console', 'const file = await fetch("/samples/1")', '  .then(res => res.blob());', 'const form = new FormData();',
-    'form.append("image", file);', 'const res = await fetch("/api/predict", {',
-    '  method: "POST", body: form', '});', 'console.log((await res.json()).boxes);'],
-  cURL: ['curl -F "image=@photo.jpg" ' + endpoint]
-};
-all(".tabs button[aria-pressed]").forEach(b => b.onclick = () => {
-  all(".tabs button[aria-pressed]").forEach(el => el.ariaPressed = String(el === b));
-  $("#snippet").textContent = examples[b.textContent].join("\n");
-});
-$(".tabs button").click();
-all(".copy").forEach(b => b.onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(b.closest(".code").querySelector("pre").textContent);
-    b.querySelector("span").textContent = "Copied";
-    b.classList.add("copied");
-  } catch {
-    b.querySelector("span").textContent = "Copy failed";
-  }
-  setTimeout(() => {b.querySelector("span").textContent = "Copy";b.classList.remove("copied");},1800);
-});
 document.fonts.load("600 12px JetBrains").then(render);
 showPhoto(null,"1");
