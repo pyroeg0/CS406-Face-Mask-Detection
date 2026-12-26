@@ -1,0 +1,4 @@
+label,num_faces,num_images
+with_mask,3232,768
+without_mask,717,286
+mask_weared_incorrect,123,97

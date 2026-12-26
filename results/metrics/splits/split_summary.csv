@@ -1,0 +1,4 @@
+split,num_images,image_percent,with_mask_boxes,without_mask_boxes,total_boxes
+train,527,69.9867197875166,1870,413,2283
+val,113,15.0066401062417,372,66,438
+test,113,15.0066401062417,343,80,423

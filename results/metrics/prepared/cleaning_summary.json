@@ -1,0 +1,17 @@
+{
+  "original_images": 853,
+  "excluded_incorrect": 97,
+  "excluded_duplicate": 3,
+  "retained_images": 753,
+  "retained_faces": 3144,
+  "corrected_boxes": 10,
+  "class_counts": {
+    "without_mask": 559,
+    "with_mask": 2585
+  },
+  "duplicate_drop_to_keep": {
+    "maksssksksss219.png": "maksssksksss146.png",
+    "maksssksksss775.png": "maksssksksss653.png",
+    "maksssksksss690.png": "maksssksksss656.png"
+  }
+}

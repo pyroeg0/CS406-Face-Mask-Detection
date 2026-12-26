@@ -1,0 +1,13 @@
+﻿Ảnh,Box #,Nhãn,XML: W × H,Ảnh thật: W × H,"Box: (xmin, ymin, xmax, ymax)",Đối chiếu ảnh thật
+maksssksksss110.png,25,without_mask,400 × 267,400 × 267,"(381, 14, 401, 34)",xmax=401 > W=400: vượt phải 1 px
+maksssksksss231.png,15,with_mask,400 × 249,400 × 249,"(392, 86, 401, 106)",xmax=401 > W=400: vượt phải 1 px
+maksssksksss251.png,20,with_mask,400 × 206,400 × 206,"(373, 76, 401, 114)",xmax=401 > W=400: vượt phải 1 px
+maksssksksss457.png,6,with_mask,400 × 300,400 × 300,"(389, 56, 401, 83)",xmax=401 > W=400: vượt phải 1 px
+maksssksksss5.png,2,without_mask,400 × 266,400 × 266,"(364, 30, 401, 66)",xmax=401 > W=400: vượt phải 1 px
+maksssksksss501.png,6,with_mask,400 × 255,400 × 255,"(357, 65, 401, 132)",xmax=401 > W=400: vượt phải 1 px
+maksssksksss603.png,99,with_mask,400 × 278,400 × 278,"(397, 132, 401, 142)",xmax=401 > W=400: vượt phải 1 px
+maksssksksss603.png,115,without_mask,400 × 278,400 × 278,"(396, 18, 401, 23)",xmax=401 > W=400: vượt phải 1 px
+maksssksksss616.png,11,with_mask,400 × 267,400 × 267,"(394, 92, 401, 111)",xmax=401 > W=400: vượt phải 1 px
+maksssksksss706.png,15,with_mask,400 × 267,400 × 267,"(368, 162, 401, 219)",xmax=401 > W=400: vượt phải 1 px
+maksssksksss787.png,8,with_mask,400 × 288,400 × 288,"(360, 79, 401, 139)",xmax=401 > W=400: vượt phải 1 px
+maksssksksss93.png,9,with_mask,400 × 267,400 × 267,"(388, 72, 401, 92)",xmax=401 > W=400: vượt phải 1 px

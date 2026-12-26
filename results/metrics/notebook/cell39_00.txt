@@ -1,0 +1,11 @@
+Ultralytics 8.4.260 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+YOLO11n summary (fused): 101 layers, 2,597,294 parameters, 0 gradients, 6.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 4839.5±709.0 MB/s, size: 525.9 KB)
+[K[34m[1mval: [0mScanning /kaggle/working/mask_detection/dataset_yolo/labels/test... 113 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 113/113 439.1it/s 0.3s1s
+[34m[1mval: [0mNew cache created: /kaggle/working/mask_detection/dataset_yolo/labels/test.cache
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 15/15 10.4it/s 1.4s0.1s
+                   all        113        423      0.934      0.919      0.954       0.68
+             with_mask        104        343      0.942       0.95      0.967      0.712
+          without_mask         36         80      0.927      0.887      0.941      0.648
+Speed: 1.2ms preprocess, 5.6ms inference, 0.0ms loss, 1.2ms postprocess per image
+Results saved to [1m/kaggle/working/mask_detection/analysis/test_20261226_165542_647298/standard[0m

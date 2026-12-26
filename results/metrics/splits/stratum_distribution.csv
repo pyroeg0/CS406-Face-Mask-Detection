@@ -1,0 +1,4 @@
+split,with_mask_only,without_mask_only,both
+train,360,42,125
+val,77,9,27
+test,77,9,27
