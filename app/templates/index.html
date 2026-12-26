@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Real-time Face Mask Detection &amp; Validation Showcase · MaskLab</title>
+  <link rel="icon" href="/static/vendor/lucide-static/scan-face.svg">
+  <script src="/static/mesh.js" defer></script>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+{% macro icon(name) -%}
+<i aria-hidden="true" style="--icon:url('/static/vendor/lucide-static/{{ name }}.svg')"></i>
+{%- endmacro %}
+<body>
+<header><div class="wrap row">
+  <a class="brand row" href="#top">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" aria-hidden="true">
+      <path d="M3 10V6Q3 3 6 3H10 M22 3H26Q29 3 29 6V10 M29 22V26Q29 29 26 29H22 M10 29H6Q3 29 3 26V22"/>
+      <path fill="#10B981" stroke="none" d="M7 12L16 9L25 12V19Q24 22 16 24Q8 22 7 19Z"/>
+      <path stroke="#062f27" stroke-width="1.4" d="M12 15H20 M12 18H20"/>
+    </svg>MaskLab
+  </a>
+  <nav class="row"><a href="#demo">Playground</a><a href="#dataset">Dataset</a><a href="#developers">Developers</a></nav>
+  <div class="row end">
+    <a class="source row" href="https://github.com/pyroeg0/CS406-Face-Mask-Detection" aria-label="GitHub repository">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7A11.5 11.5 0 0 0 8.36 23.1c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.09 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.46-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.06 11.06 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.77.12 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.71 5.41-5.28 5.7.42.36.79 1.06.79 2.14v3.15c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7"/></svg><span>GitHub</span>
+    </a>
+    <button id="theme" aria-label="Dark mode" aria-pressed="false">{{icon('moon')}}{{icon('sun')}}</button>
+  </div>
+</div></header>
+<main class="wrap" id="top">
+  <section class="hero" aria-labelledby="title">
+    <div class="blueprint" aria-hidden="true"><svg viewBox="0 0 460 210" id="mesh"></svg></div>
+    <div class="row eyebrow"><span class="status">Model ready</span> YOLO11n</div>
+    <h1 id="title">Face Mask Detection<span>.</span></h1>
+    <p>Test an image or live video and inspect each prediction.</p>
+    <div class="row facts"><a href="#demo" class="jump">Try demo {{icon('arrow-down')}}</a><span>{{icon('images')}}853 images</span><span>{{icon('layers')}}2 classes</span></div>
+  </section>
+  <section id="demo" aria-label="Detection playground">
+    <div class="panel viewer">
+      <div class="row toolbar">
+        <button class="primary" id="upload">{{icon('upload')}}Upload image</button>
+        <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
+        <button class="outline" id="camera">{{icon('video')}}<span>Webcam</span></button>
+        <div class="row end modes" aria-label="Image view" role="group">
+          <button data-view="prediction" aria-pressed="true">Predictions</button>
+          <button data-view="reference" aria-pressed="false" hidden>Ground truth</button>
+          <button data-view="original" aria-pressed="false">Original</button>
+        </div>
+        <button id="download" title="Download current view" aria-label="Download current view">{{icon('download')}}</button>
+        <button id="expand" title="Expand image" aria-label="Expand image">{{icon('maximize')}}</button>
+      </div>
+      <div id="stage" tabindex="0" role="button" aria-label="Drop an image or select a file">
+        <canvas id="preview"></canvas>
+        <div class="notice" id="notice" role="status" hidden></div>
+      </div>
+      <div class="row metadata">{{icon('image')}}<span id="size"></span><span id="sourceName"></span><button id="exitFocus" hidden>Show all {{icon('x')}}</button><span class="end row">{{icon('timer')}}<span id="time"></span></span></div>
+    </div>
+    <aside class="panel controls">
+      <div class="group">
+        <h2>{{icon('images')}}Sample images</h2>
+        <div class="samples">{% for index in [1,0,2,3] %}
+          <button data-sample="{{index}}" aria-label="Sample {{loop.index}}" aria-pressed="false"><img alt="" src="/samples/{{index}}"></button>
+        {% endfor %}</div>
+      </div>
+      <div class="group">
+        <label class="row" for="threshold">{{icon('sliders-horizontal')}}Confidence threshold <output class="end" id="value">50%</output></label>
+        <input id="threshold" type="range" min="10" max="95" value="50">
+        <div class="row ticks">10%<span class="end">95%</span></div>
+      </div>
+      <div class="group counts">
+        <h2 class="row">{{icon('scan')}}<span id="countLabel">Detections</span><span id="total" class="end"></span></h2>
+        <div class="bar"><div></div></div>
+        {% for name in labels %}
+        <label class="row classrow"><b class="{{name}}"></b>{{name}}<strong class="end" id="{{name}}">0</strong><input aria-label="Show {{name}}" class="switch" type="checkbox" role="switch" value="{{name}}" checked></label>
+        {% endfor %}
+      </div>
+      <div class="group inspector">
+        <h2>{{icon('scan-face')}}Face inspector<button class="end" id="clear" hidden>Show all</button></h2>
+        <div id="faces" aria-label="Isolate a face"></div>
+      </div>
+    </aside>
+  </section>
+  <section id="dataset">
+    <h2>{{icon('database')}}Dataset explorer</h2>
+    <p>Explore 753 annotated images from 853 originals. Open an image to compare its labels with the model.</p>
+    <div class="row filters">
+      <div class="row" id="filters">
+        {% for name in ['All']+labels %}<button aria-pressed="{{'true' if loop.first else 'false'}}">{% if not loop.first %}<b class="{{name}}"></b>{% endif %}{{name}}</button>{% endfor %}
+      </div>
+      <label class="row end"><input type="checkbox" class="switch" id="annotations" role="switch" checked>Annotations</label>
+    </div>
+    <div id="grid"></div>
+    <div class="row pages"><span id="pageInfo"></span><button class="outline end" id="prev" aria-label="Previous page">{{icon('chevron-left')}}</button><button class="outline" id="next" aria-label="Next page">{{icon('chevron-right')}}</button></div>
+  </section>
+  <section id="developers">
+    <h2>{{icon('code-xml')}}Developer quickstart</h2>
+    <div class="columns">
+      <div class="panel code">
+        <div class="row tabs">{% for tab in ['Python','JavaScript','cURL'] %}<button aria-pressed="{{'true' if loop.first else 'false'}}">{{tab}}</button>{% endfor %}<button class="end copy" aria-label="Copy code">{{icon('copy')}}<span>Copy</span></button></div>
+        <pre id="snippet"></pre>
+      </div>
+      <div class="info"><h3>Model classes</h3>
+        <p><b class="with_mask"></b><code>with_mask</code> Mask covers nose and mouth.</p>
+        <p><b class="without_mask"></b><code>without_mask</code> No face mask detected.</p>
+        <div class="panel code"><div class="row tabs">BibTeX<button class="end copy" aria-label="Copy citation">{{icon('copy')}}<span>Copy</span></button></div>
+<pre>@misc{masklab,
+  title = {MaskLab: Face Mask Detection},
+  url = {https://github.com/pyroeg0/CS406-Face-Mask-Detection}
+}</pre></div>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog aria-label="Image preview"><form method="dialog"><button aria-label="Close">{{icon('x')}}</button></form><canvas id="large"></canvas><button id="compare" hidden>Compare in playground {{icon('arrow-right')}}</button></dialog>
+</body>
+</html>
