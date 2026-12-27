@@ -1,35 +1,81 @@
-# CS406 Lab 05 · Phát hiện đeo khẩu trang
+# MaskLab · Phát hiện đeo khẩu trang với YOLO11n
 
-Notebook [LAB05.ipynb](notebooks/LAB05.ipynb) giữ nguyên mã, đường dẫn Kaggle và kết quả đã chạy. Mô hình YOLO11n dự đoán hai lớp `with_mask` và `without_mask`.
+**CS406 · Bài thực hành 05** — Tải ảnh lên hoặc bật webcam để định vị từng khuôn mặt và phân loại `with_mask` (có đeo) hoặc `without_mask` (không đeo).
 
-| Thư mục | Nội dung |
-| --- | --- |
-| [data](data/README.md) | Dataset và ảnh thử ngoài, lưu cục bộ |
-| [models](models/README.md) | Checkpoint tốt nhất của lần huấn luyện chính |
-| [results](results/README.md) | Số liệu, biểu đồ và hình dự đoán |
-| [app](app/) | MaskLab, ứng dụng Flask chạy YOLO11n trên máy cục bộ |
+Repo đã kèm [mô hình đã huấn luyện](models/best.pt) và 4 ảnh mẫu. Có thể chạy demo trên CPU mà không cần tải dataset, mở notebook hay huấn luyện lại.
 
-## Chạy MaskLab trên Windows
+## Chạy web trên Windows
 
-Trong thư mục gốc của repo, kiểm tra đã có `models/best.pt`, `data/test_data/` và `data/MaskFaceDataset/images/`. Các tệp này được lưu riêng theo hướng dẫn trong [models](models/README.md) và [data](data/README.md). Giữ cả `results/metrics/prepared/clean_annotations.json` để tra cứu nhãn.
+Cài [Git](https://git-scm.com/downloads/win) và [Python 3.13 bản 64-bit](https://www.python.org/downloads/windows/). Mở **PowerShell** tại thư mục muốn lưu dự án. Nếu repo đang ở chế độ riêng tư, hãy đăng nhập bằng tài khoản GitHub có quyền truy cập.
 
-Lần đầu cài trên máy mới, dùng PowerShell với Python 3.13.
+### 1. Clone và cài đặt lần đầu
 
 ```powershell
-python -m venv .venv
+git clone https://github.com/pyroeg0/CS406-Face-Mask-Detection.git
+cd CS406-Face-Mask-Detection
+py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Mỗi lần chạy, dùng lệnh sau rồi mở [MaskLab](http://127.0.0.1:5050).
+Lần cài đầu cần Internet để tải PyTorch và các thư viện liên quan. Nếu máy không có lệnh `py`, kiểm tra `python --version`. Với Python 3.13, dùng `python -m venv .venv` thay cho lệnh tạo môi trường ở trên.
+
+### 2. Khởi động
+
+Từ thư mục `CS406-Face-Mask-Detection`, chạy lệnh sau mỗi lần dùng web.
 
 ```powershell
 .\.venv\Scripts\python.exe app/server.py
 ```
 
-Chọn một trong bốn ảnh mẫu, kéo ảnh vào khung hoặc bật Webcam. Máy chủ chỉ lắng nghe trên loopback. Ảnh và khung hình được gửi đến máy chủ cục bộ để suy luận. Ứng dụng không lưu lịch sử tải lên. Tốc độ webcam phụ thuộc vào phần cứng. Nút Stop hoặc chọn ảnh sẽ dừng luồng camera.
+Khi terminal hiện `Running on http://127.0.0.1:5050`, mở **[http://127.0.0.1:5050](http://127.0.0.1:5050)** trong trình duyệt. Giữ cửa sổ PowerShell mở khi sử dụng. Nhấn **Ctrl+C** để dừng máy chủ.
 
-API `POST /api/predict` nhận trường multipart `image` dạng JPEG, PNG hoặc WebP. Giới hạn 12 MiB cho cả yêu cầu và 24 megapixel cho ảnh. Mỗi hộp có `label`, `score` và `xy` theo thứ tự trái, trên, phải, dưới, chuẩn hóa về [0, 1]. API dùng ngưỡng 0,10. Thanh trượt áp dụng ngưỡng hiển thị mà không chạy lại mô hình. Thời gian hiển thị là thời gian xử lý mô hình phía máy chủ.
+<details>
+<summary>Chạy trên macOS hoặc Linux với Python 3.13</summary>
 
-Dataset Explorer hiển thị 753 ảnh đã làm sạch từ 853 ảnh gốc, gồm 527 ảnh train, 113 ảnh validation và 113 ảnh test. Hộp trong Explorer lấy từ annotation đã làm sạch, độc lập với dự đoán trong Playground.
+```bash
+git clone https://github.com/pyroeg0/CS406-Face-Mask-Detection.git
+cd CS406-Face-Mask-Detection
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python app/server.py
+```
 
-Trước khi công khai, kiểm tra quyền chia sẻ hình ảnh trong cả notebook và kết quả xuất ra. Các hình nhúng trong notebook vẫn còn nguyên khi Git bỏ qua thư mục dữ liệu.
+Mở [MaskLab](http://127.0.0.1:5050) sau khi máy chủ khởi động.
+
+</details>
+
+### 3. Thử nhận diện
+
+1. Chọn một trong 4 **Sample images** hoặc dùng **Upload image** để thử ảnh JPG, PNG hay WebP. Khung xanh biểu thị có đeo khẩu trang, khung đỏ biểu thị không đeo.
+2. Kéo **Confidence threshold** để lọc dự đoán theo độ tin cậy. Chọn **Original** để so sánh với ảnh gốc.
+3. Chọn **Webcam** và cấp quyền camera cho trình duyệt để thử video. Chọn **Stop** để dừng.
+
+Ảnh và khung hình được xử lý trên máy cục bộ. Ứng dụng không lưu lịch sử tải lên. Nếu ảnh bị từ chối, hãy thử ảnh dưới 12 MiB và không quá 24 megapixel.
+
+## Dataset Explorer (tùy chọn)
+
+Để xem thư viện ảnh kèm nhãn thật, tải [masklab-gallery.zip từ GitHub Releases](https://github.com/pyroeg0/CS406-Face-Mask-Detection/releases/download/masklab-gallery-v1/masklab-gallery.zip) (khoảng 342 MiB). Đặt tệp ZIP cạnh `requirements.txt`, mở PowerShell tại đó rồi chạy một lần.
+
+```powershell
+Expand-Archive -LiteralPath .\masklab-gallery.zip -DestinationPath .
+```
+
+Kiểm tra thư mục `data/MaskFaceDataset/images/` chứa 753 ảnh PNG rồi tải lại trang. Nếu chưa giải nén, ảnh trong Dataset Explorer sẽ không hiển thị. Các chức năng tải ảnh, webcam và xem kết quả đánh giá vẫn dùng được.
+
+## Dữ liệu và kết quả
+
+Bộ dữ liệu gốc có 853 ảnh và 3 lớp. Sau khi loại 97 ảnh chứa nhãn `mask_weared_incorrect` và 3 ảnh trùng, bộ dữ liệu còn 753 ảnh thuộc 2 lớp. Tập huấn luyện gồm 527 ảnh, tập xác thực 113 ảnh và tập kiểm thử 113 ảnh.
+
+| Tập kiểm thử | Precision | Recall | mAP@50 | mAP@50–95 |
+| --- | ---: | ---: | ---: | ---: |
+| YOLO11n | 93,44% | 91,90% | 95,37% | 68,03% |
+
+- [Notebook huấn luyện trên Kaggle](notebooks/LAB05.ipynb) · [Kết quả thực nghiệm](results/README.md)
+- [Mã nguồn web](app/) · [Thông tin mô hình](models/README.md) · [Cấu trúc dữ liệu](data/README.md)
+
+<details>
+<summary>API dự đoán cục bộ</summary>
+
+`POST /api/predict` nhận ảnh qua trường multipart `image`. Giới hạn toàn bộ yêu cầu là 12 MiB. Mỗi phần tử trong `boxes` chứa `label`, `score` và `xy` (trái, trên, phải, dưới) chuẩn hóa về [0, 1]. Trường `ms` cho biết thời gian xử lý mô hình trên máy chủ. API dùng ngưỡng 0,10. Thanh trượt lọc kết quả hiển thị mà không chạy lại mô hình.
+
+</details>

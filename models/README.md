@@ -1,6 +1,6 @@
 # YOLO11n
 
-`best.pt` được trích từ `mask_detection/runs/main_yolo11n/weights/best.pt` trong `../../archive/backups/CS406_Lab05_Backup.zip`. Git bỏ qua tệp trọng số.
+`best.pt` được trích từ `mask_detection/runs/main_yolo11n/weights/best.pt` trong `../../archive/backups/CS406_Lab05_Backup.zip`. Repo đã kèm tệp này để chạy MaskLab.
 
 SHA-256 của checkpoint
 
