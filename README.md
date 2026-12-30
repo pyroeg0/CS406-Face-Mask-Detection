@@ -44,7 +44,7 @@ Mở [MaskLab](http://127.0.0.1:5050) sau khi máy chủ khởi động.
 
 </details>
 
-### 3. Thử nhận diện
+### 3. Analyze
 
 1. Chọn một trong 4 **Sample images** hoặc dùng **Upload image** để thử ảnh JPG, PNG hay WebP. Khung xanh biểu thị có đeo khẩu trang, khung đỏ biểu thị không đeo.
 2. Kéo **Confidence threshold** để lọc dự đoán theo độ tin cậy. Chọn **Original** để so sánh với ảnh gốc.
